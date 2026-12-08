@@ -10,19 +10,21 @@ The residual gate is zero-initialised, so at step 0 the block is an exact identi
 the main branch.
 """
 
+from __future__ import annotations
+
 import torch
-import torch.nn as nn
+from torch import nn
 
 from ..block import C3k2
 from ..conv import Conv
 
-__all__ = ("DetailFuse", "C3k2DF")
+__all__ = ("C3k2DF", "DetailFuse")
 
 
 class DetailFuse(nn.Module):
     """Add a down-projected high-resolution side branch into a lower-resolution main branch."""
 
-    def __init__(self, c_main: int, c_side: int, c_out: int = None):
+    def __init__(self, c_main: int, c_side: int, c_out: int | None = None):
         super().__init__()
         c_out = c_out or c_main
         self.side = nn.Sequential(Conv(c_side, c_side, 3, 2, g=c_side), Conv(c_side, c_out, 1))
@@ -37,12 +39,21 @@ class DetailFuse(nn.Module):
 class C3k2DF(C3k2):
     """C3k2 whose input is (main, side); keeps C3k2's parameter names for weight transfer.
 
-    The side branch is injected *after* cv1's channel compression, so it only has to
-    project to the internal width (c2 * e) instead of the full fused width.
+    The side branch is injected *after* cv1's channel compression, so it only has to project to the internal width (c2 *
+    e) instead of the full fused width.
     """
 
-    def __init__(self, c1_main: int, c1_side: int, c2: int, n: int = 1, c3k: bool = False,
-                 e: float = 0.5, g: int = 1, shortcut: bool = True):
+    def __init__(
+        self,
+        c1_main: int,
+        c1_side: int,
+        c2: int,
+        n: int = 1,
+        c3k: bool = False,
+        e: float = 0.5,
+        g: int = 1,
+        shortcut: bool = True,
+    ):
         super().__init__(c1_main, c2, n, c3k, e, g, shortcut)
         inner = self.c  # width of one chunk after cv1
         self.side = nn.Sequential(Conv(c1_side, c1_side, 3, 2, g=c1_side), Conv(c1_side, inner, 1))
