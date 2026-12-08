@@ -6,12 +6,12 @@ ASBlock runs two orthogonal depthwise strip kernels (1xk and kx1) in parallel an
 mixes them with per-channel learnable weights, so the effective receptive field can
 become elongated along either axis depending on the input channel.
 
-The mixing weights are initialised to a large negative bias, so at step 0 the block
+The mixing weights are initialized to a large negative bias, so at step 0 the block
 is numerically close to the identity and pretrained weights transfer unharmed.
 """
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from ..block import C3k2
 from ..conv import Conv
@@ -38,8 +38,17 @@ class ASBlock(nn.Module):
 class C3k2AS(C3k2):
     """C3k2 followed by an anisotropic residual. Drop-in: same signature as C3k2."""
 
-    def __init__(self, c1: int, c2: int, n: int = 1, c3k: bool = False, e: float = 0.5, g: int = 1,
-                 shortcut: bool = True, k: int = 7):
+    def __init__(
+        self,
+        c1: int,
+        c2: int,
+        n: int = 1,
+        c3k: bool = False,
+        e: float = 0.5,
+        g: int = 1,
+        shortcut: bool = True,
+        k: int = 7,
+    ):
         super().__init__(c1, c2, n, c3k, e, g, shortcut)
         self.asb = ASBlock(c2, k)
 
