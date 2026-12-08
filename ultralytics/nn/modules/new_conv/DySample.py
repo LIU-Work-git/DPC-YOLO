@@ -17,8 +17,8 @@ nn.Upsample calls in the neck costs about 8k parameters and 0.03 GFLOPs.
 """
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 __all__ = ("DySample",)
 
